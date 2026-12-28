@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Jeffy123-zhu/logspecter",
+  "title": "LogSpecter MCP Server",
+  "description": "Schema-aware cloud log secret scanner, SpecterQL engine & blast-radius analyzer (~35 MiB RSS).",
+  "repository": {
+    "url": "https://github.com/Jeffy123-zhu/logspecter",
+    "source": "github"
+  },
+  "version": "1.2.4",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "logspecter",
+      "version": "1.2.4",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

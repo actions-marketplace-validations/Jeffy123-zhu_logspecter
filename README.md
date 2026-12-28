@@ -1,236 +1,214 @@
-   # LogSpecter
+<!-- mcp-name: io.github.Jeffy123-zhu/logspecter -->
+<div align="center">
 
-[![OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/projects/14441/badge)](https://bestpractices.coreinfrastructure.org/projects/14441)
-[![PyPI version](https://img.shields.io/pypi/v/logspecter.svg)](https://pypi.org/project/logspecter/)
-[![Python Version](https://img.shields.io/pypi/pyversions/logspecter.svg)](https://pypi.org/project/logspecter/)
-[![CI Status](https://github.com/Jeffy123-zhu/logspecter/actions/workflows/ci.yml/badge.svg)](https://github.com/Jeffy123-zhu/logspecter/actions)
-[![License](https://img.shields.io/github/license/Jeffy123-zhu/logspecter.svg)](https://github.com/Jeffy123-zhu/logspecter/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/Jeffy123-zhu/logspecter?style=social)](https://github.com/Jeffy123-zhu/logspecter/stargazers)
-[![PyPI Downloads](https://pepy.tech/badge/logspecter/month)](https://pepy.tech/project/logspecter)
+<h1>LogSpecter</h1>
 
-**Schema-aware secret scanner for cloud logs.** Regex finds candidates; Shannon entropy and a
-heuristic layer decide whether they are real keys; a JSON-structure layer tells you *who* leaked
-*what* through *which field*. Streams tens of gigabytes with a flat memory ceiling.
+**Stop leaking secrets into cloud logs and AI agents.**<br/>
+Flat ~35 MiB streaming secret scanner, local LLM/MCP redaction shield, `SpecterQL` engine, and post-leak blast-radius analyzer. The core scanner is 100% offline, with zero outbound calls.
 
-```
-$ logspecter scan cloudtrail-2026-08-30.json.gz --stats
+<p>
+  <a href="https://pepy.tech/project/logspecter"><img src="https://img.shields.io/pepy/dt/logspecter?style=flat-square&color=4F46E5&label=PyPI%20downloads" alt="PyPI Total Downloads"></a>
+  <a href="https://pepy.tech/project/logspecter"><img src="https://static.pepy.tech/personalized-badge/logspecter?period=month&units=international_system&left_color=grey&right_color=blue&left_text=monthly%20downloads" alt="PyPI Monthly Downloads"></a>
+  <a href="https://pypi.org/project/logspecter/"><img src="https://img.shields.io/pypi/v/logspecter.svg?style=flat-square&color=0284C7" alt="PyPI version"></a>
+  <a href="https://github.com/BlackArch/blackarch/tree/master/packages/logspecter"><img src="https://img.shields.io/badge/BlackArch%20Linux-official-1793D1?style=flat-square&logo=archlinux&logoColor=white" alt="BlackArch Linux"></a>
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=logspecter"><img src="https://img.shields.io/badge/MCP%20Registry-active-0F766E?style=flat-square" alt="Official MCP Registry"></a>
+  <a href="https://glama.ai/mcp/servers/Jeffy123-zhu/logspecter"><img src="https://img.shields.io/badge/Glama%20MCP-rated%20A-16A34A?style=flat-square" alt="Glama MCP Rated A"></a>
+  <a href="https://github.com/marketplace/actions/logspecter-secret-scan"><img src="https://img.shields.io/badge/GitHub%20Marketplace-Action-7C3AED?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Marketplace"></a>
+  <br/>
+  <a href="https://github.com/Jeffy123-zhu/logspecter/actions/workflows/ci.yml"><img src="https://github.com/Jeffy123-zhu/logspecter/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status"></a>
+  <a href="https://github.com/Jeffy123-zhu/logspecter/actions/workflows/codeql.yml"><img src="https://github.com/Jeffy123-zhu/logspecter/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL"></a>
+  <a href="https://github.com/Jeffy123-zhu/logspecter/attestations"><img src="https://img.shields.io/badge/SLSA-Level%203-2563EB?style=flat-square" alt="SLSA Level 3 Provenance"></a>
+  <a href="https://www.bestpractices.dev/projects/14441"><img src="https://www.bestpractices.dev/projects/14441/badge" alt="OpenSSF Best Practices"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/Jeffy123-zhu/logspecter"><img src="https://api.scorecard.dev/projects/github.com/Jeffy123-zhu/logspecter/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=Jeffy123-zhu_logspecter"><img src="https://sonarcloud.io/api/project_badges/measure?project=Jeffy123-zhu_logspecter&metric=alert_status" alt="Quality Gate Status"></a>
+  <a href="https://doi.org/10.5281/zenodo.25640660"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25640660.svg" alt="DOI 10.5281/zenodo.25640660"></a>
+  <a href="https://github.com/Jeffy123-zhu/logspecter/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-059669?style=flat-square" alt="License"></a>
+</p>
 
-  CRITICAL   openai-api-key   AWS IAM User (Alice) → action: AssumeRole
-                              → requestParameters.headers.Authorization
-                              cloudtrail-2026-08-30.json.gz:81421 @byte 24118904
-                              sk-p********kAyS (len=64)   conf 1.00 / H 5.19
-```
+<p>
+  <a href="#quick-start"><b>Quick Start</b></a> &nbsp;·&nbsp;
+  <a href="#security-workbench"><b>Workbench Gallery</b></a> &nbsp;·&nbsp;
+  <a href="#mcp-server-ai-agents"><b>MCP / AI Shield</b></a> &nbsp;·&nbsp;
+  <a href="#benchmarks"><b>Benchmarks</b></a> &nbsp;·&nbsp;
+  <a href="#specterql"><b>SpecterQL</b></a> &nbsp;·&nbsp;
+  <a href="#blast-radius"><b>Blast-Radius</b></a> &nbsp;·&nbsp;
+  <a href="#plugin-sdk"><b>Plugin SDK</b></a> &nbsp;·&nbsp;
+  <a href="#architecture"><b>Architecture</b></a> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md"><b>中文文档</b></a>
+</p>
 
-Not "a suspicious string on line 800". The actual identity, the actual API call, the actual JSON path.
+<br/>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workbench-en-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/workbench-en-light.webp">
+  <img alt="LogSpecter v1.2.4 workbench dashboard in dark mode — genuine UI screenshot" src="docs/assets/workbench-en-dark.webp" width="100%">
+</picture>
+
+<br/>
+<sub><b>Real UI. No concept art.</b> Captured from the live LogSpecter v1.2.4 workbench and themed for GitHub Dark &amp; Light.<br/>Demo screens use an isolated workspace with synthetic logs and fictional project names — no customer data.</sub>
+
+</div>
 
 ---
 
-### Real output
+## Quick Start
 
-`logspecter scan examples/app.log` on the bundled sample (run on Windows, first 17 lines):
+Requires Python 3.10+. Core runtime dependencies: `typer`, `rich`, `PyYAML`, `orjson`.
 
-```text
-LogSpecter v0.1.0 · 61 rules · JSON backend orjson · chunk size 4.0 MiB
-┌───────────────────────── LogSpecter v0.1.0 Scan Summary ────────────────────────────┐
-│ Unique leaks     4 findings (4 total occurrences)                                   │
-│ Severity         critical × 2   high × 2                                            │
-│ Scanned          1 source / 1 chunk / 2.6 KiB / 18 lines                           │
-│ Performance      0.02s · 0.2 MiB/s · 1 worker                                       │
-│ Peak memory      32.6 MiB per process (32.6 MiB total across all processes)        │
-└─────────────────────────────────────────────────────────────────────────────────────┘
- CRITICAL  private-key-pem-header  ×1  conf 1.00  H 3.38
-  detail
-  examples\app.log:13  ----********---- (len=31)
+```bash
+# Zero-install run via uvx
+uvx logspecter scan /var/log/app.log
 
- CRITICAL  stripe-live-secret-key  ×1  conf 1.00  H 4.86
-  examples\app.log:6:91
-  examples\app.log:6  sk_l********aJ3s (len=33)
+# Or install via pip / pipx
+pip install logspecter
 
- HIGH  authorization-header-basic  ×1  conf 1.00  H 4.50
+# Or run via Docker (multi-arch GHCR)
+docker run --rm -v "$PWD:/logs:ro" ghcr.io/jeffy123-zhu/logspecter scan /logs
 ```
 
-## Why another secret scanner
+```bash
+# Scan files, directories, compressed archives, or live pipes
+logspecter scan /var/log/app.log
+logspecter scan cloudtrail-2026-08-30.json.gz --stats
+kubectl logs deploy/api --since=1h | logspecter scan -
 
-Most log scanners are a pile of regexes. That fails in production for three reasons, and
-LogSpecter attacks each one directly.
+# CI gate: fail only on new critical/high leaks, export Enterprise SARIF 2.1.0
+logspecter scan ./logs --baseline .logspecter-baseline.json --fail-on high -f sarif -o results.sarif
 
-### 1. Regex alone cannot tell a key from a session token
+# Redact logs in-place to a clean output directory (preserves valid JSON)
+logspecter redact ./logs/*.log --output-dir ./sanitized --min-severity high
+```
 
-A rule like "base64 string of 32+ chars" fires on every pagination cursor, every trace ID, every
-base64-encoded JSON blob in your logs. LogSpecter runs a second stage on every candidate:
+Exit codes: `0` clean · `1` findings at or above `--fail-on` (default `high`) · `2` invalid input or rule error.
 
-| Check | What it kills |
-| --- | --- |
-| Shannon entropy + charset-normalised entropy | low-diversity strings that merely *look* long |
-| Charset coverage (unique chars ÷ *achievable* unique chars) | `aaaa…`, `ababab…`, and it does **not** penalise 64-char hex hashes |
-| Repeat / sequential runs | `xxxxxxxx`, `abcdefgh`, `987654321` |
-| Natural-language likeness (bigram + vowel ratio) | `SpringBootApplicationConfigurationLoader` |
-| Base64 decode-back | strings that decode to readable text or JSON — encoded *data*, not keys |
-| Placeholder & vendor-doc detection | `AKIAIOSFODNN7EXAMPLE`, `changeme`, `<your-api-key>`, `${VAR}` |
-| Keyword proximity | a 32-char hex blob only counts near `key`/`secret`/`hmac` |
+---
 
-Every decision is recorded on the finding, so you can audit *why* something was reported or
-dropped:
+## Highlights
+
+| Pillar | What you get out of the box |
+| :--- | :--- |
+| **AI / MCP Secret Shield (`logspecter mcp`)** | Offline stdio MCP server (Official MCP Registry, Glama Grade A) for Claude Code, Cursor & Antigravity — scan and redact logs locally before secrets ever reach an LLM. |
+| **Flat-Memory Streaming + Anti-OOM** | Line-aligned `mmap` / buffered chunks, bounded worker queues (~35 MiB RSS whether scanning 256 MiB or 30 GiB), giant-line caps, and zip-bomb ratio circuit breakers for `.gz` / `.bz2` / `.xz`. |
+| **Zero-Noise Detection + ReDoS AST Guard** | Occurrence-driven `ScreenTree` prefilter, per-rule Shannon entropy + charset coverage + base64 decode-back + linguistic checks, plus static regex AST ReDoS auditing (`rules validate --strict-redos`). |
+| **Cloud-Native Schema Context** | Rust-backed `orjson` parsing with recursive nested-JSON expansion for **AWS CloudTrail**, **GCP Cloud Logging**, **Kubernetes Audit**, **Azure Activity Log**, **ECS**, and **Logback / Log4j2 MDC**. |
+| **SpecterQL (`logspecter query`)** | Hand-written, zero-dependency Lexer / Parser / AST / Streaming Evaluator with severity-aware comparisons, built-in functions, regex ReDoS guards, and a 660+ input fuzz-tested parser. |
+| **Cross-Log Blast-Radius (`logspecter blast-radius`)** | Correlates leaked credentials against downstream **AWS CloudTrail**, **Kubernetes Audit**, **GCP Cloud Logging**, and **Azure Activity Log** events (`accessKeyId`, `actor`, `source_ip`) over a time window with deterministic 0–100 risk grading and evidence chains. |
+| **Plugin SDK v1 & Enterprise SARIF 2.1.0** | `Protocol`-based `RuleProvider`, `SchemaExtractor`, `Validator`, and `Exporter` plugins (`entry_points` / `--plugin`) + GitHub Code Scanning SARIF (`security-severity`, `partialFingerprints`, `relatedLocations`). |
+
+---
+
+## Benchmarks
+
+<div align="center">
+  <img src="docs/assets/benchmark.svg" alt="LogSpecter vs TruffleHog Benchmark" width="880">
+</div>
+
+<br/>
+
+Reproducible 4-way head-to-head harness (`bench/compare_scanners.py --seed 2026`, comparing **LogSpecter**, **Gitleaks**, **TruffleHog**, and **detect-secrets** on 48 planted secrets across 4 log formats + 40 hard negatives + ReDoS trap lines; tools not in `PATH` are auto-marked `skipped`).
+
+Latest local run: **2026-12-27**, Windows x64, CPython 3.12.10, `--seed 2026`. Gitleaks and detect-secrets were not installed on the benchmark host, so their rows are reported as `skipped` rather than estimated:
+
+| Tool | Version | Status | Time (s) | Peak RSS (MiB) | TP / FP / FN | Precision | Recall | F1 | ReDoS Trap (ms) |
+| :--- | :--- | :--- | ---: | ---: | :---: | ---: | ---: | ---: | ---: |
+| **LogSpecter** | `1.2.4` | ok | **0.124** | **32.4** | **48 / 0 / 0** | **1.000** | **1.000** | **1.000** | **39.3** |
+| TruffleHog | `3.100.1` | ok | 1.076 | — | 24 / 0 / 24 | 1.000 | 0.500 | 0.667 | — |
+| Gitleaks | — | skipped (not on PATH) | — | — | — | — | — | — | — |
+| detect-secrets | — | skipped (not on PATH) | — | — | — | — | — | — | — |
+
+Flat-memory scaling on large synthetic CloudTrail + application logs (`logspecter benchmark --size 1GB -j 8`, 8 cores / CPython 3.13):
+
+| Corpus Size | Workers | Wall Time | Throughput | Main RSS | Peak Worker RSS |
+| :--- | :---: | ---: | ---: | ---: | ---: |
+| `256 MiB` | `1` | `20.7 s` | `12.4 MiB/s` | `45 MiB` | — |
+| `256 MiB` | `8` | `5.1 s` | `49.9 MiB/s` | `42 MiB` | `34 MiB` |
+| `1 GiB` | `8` | `18.6 s` | `55.0 MiB/s` | `43 MiB` | `35 MiB` |
+
+## SpecterQL
+
+Query live log scans, raw structured cloud events, or offline JSON reports with a zero-dependency KQL/SQL pipeline language:
+
+```bash
+# Offline triage over a saved JSON scan report
+logspecter query \
+  'FIND findings WHERE severity >= "high" AND cloud.schema == "aws-cloudtrail" | GROUP BY cloud.actor, rule_id | SORT BY count DESC | LIMIT 10' \
+  --input findings.json -f table
+
+# Direct structured event hunting across CloudTrail / K8s Audit logs
+logspecter query \
+  'FIND events WHERE cloud.schema == "aws-cloudtrail" AND cloud.action IN ("AssumeRole", "GetSecretValue") | LIMIT 20' \
+  ./cloudtrail.jsonl
+```
+
+Built-in safety caps: `MAX_TOKENS=4096`, `MAX_AST_DEPTH=64`, `MAX_REGEX_LEN=256`, and static ReDoS auditing on every `/regex/` literal at parse time.
+
+---
+
+## Blast-Radius
+
+Correlate leaked credentials against downstream **AWS CloudTrail**, **Kubernetes Audit**, **GCP Cloud Logging**, and **Azure Activity Log** events within a configurable time window (`30m`, `24h`, `7d`) to compute a deterministic **0–100 risk grade** (`critical` / `high` / `medium` / `low`) and chronological attack timeline:
+
+```bash
+# Generate a Markdown incident response brief
+logspecter blast-radius ./cloudtrail.jsonl ./k8s-audit.jsonl --window 24h -f md
+
+# Export SARIF 2.1.0 enriched with relatedLocations and blastRadius properties
+logspecter blast-radius ./logs/ --window 24h -f sarif -o blast.sarif
+```
+
+Scoring dimensions: base credential sensitivity (`0–35`) + post-leak privilege escalation & persistence (`0–35`) + sensitive data access (`0–20`) + multi-region/account/namespace & anomalous IP spread (`0–10`).
+
+---
+
+## Plugin SDK
+
+Extend LogSpecter without forking via `typing.Protocol` plugins discovered through `entry_points` (`logspecter.plugins`) or loaded directly via `--plugin`:
+
+- `RuleProviderPlugin` — register custom rule packs
+- `SchemaExtractorPlugin` — parse proprietary JSON log schemas into `cloud_context`
+- `ValidatorPlugin` — offline checksum verification, custom allowlists, or confidence adjustments
+- `ExporterPlugin` — add custom report formats to `-f <format>`
+
+```bash
+logspecter plugins list --plugin ./my_plugin.py
+logspecter plugins check --plugin ./my_plugin.py --strict-redos
+logspecter scan ./logs --plugin ./my_plugin.py -f my-custom-format
+```
+
+---
+
+## MCP Server (AI Agents)
+
+Run LogSpecter as an offline **stdio MCP server** (`logspecter mcp`; no platform extras or outbound calls required) so **Claude Code**, **Cursor**, or **Antigravity** can scan logs, redact transcripts before sending to LLMs, run SpecterQL, and analyze blast radius locally:
 
 ```json
-"evidence": ["entropy=5.61/6.00(base64url)", "charset_coverage=0.85",
-             "non-linguistic", "keyword-nearby", "also-matched:authorization-header-bearer"]
+{
+  "mcpServers": {
+    "logspecter": {
+      "command": "logspecter",
+      "args": ["mcp"]
+    }
+  }
+}
 ```
 
-Entropy thresholds are **per rule**, not global. `Authorization: Basic` intentionally disables the
-decode-back check (Basic auth *is* base64 text); database URLs relax entropy to catch weak human
-passwords while relying on the `scheme://user:pass@host` shape for precision.
+Exposed MCP tools (default, zero platform imports): `scan_text`, `redact_text`, `scan_path`, `query_specterql`, `blast_radius`.
 
-### 2. Treating logs as plain text throws away all the context
+Optional deterministic governance tools (`logspecter mcp --enable-platform-tools` or `LOGSPECTER_MCP_PLATFORM_TOOLS=1`): adds `review_evidence` (typed `EvidenceStep` + Critic red-line validator) and `check_scope_policy` (`EngagementPolicy` host/URL scope gate).
 
-LogSpecter parses records with [orjson](https://github.com/ijl/orjson) (Rust-backed) and
-recognises the schema it is looking at:
-
-* AWS CloudTrail — IAM identity, `eventName`, region, source IP, account
-* GCP Cloud Logging — `principalEmail`, `methodName`, resource, project
-* Kubernetes audit — user, verb, `objectRef`
-* Azure Activity Log — identity claims, `operationName`, result
-* Elastic Common Schema, Logback / Log4j2 JSON (including MDC)
-
-Nested JSON-inside-a-JSON-string is expanded too, because `requestParameters` and MDC fields are
-full of it. You get a precise path (`protoPayload.request.credential`) instead of a line number,
-plus the actor and action needed to actually respond to the incident.
-
-### 3. `readlines()` on a 30 GB log is an OOM
-
-The input layer plans **line-aligned byte ranges** without reading the file (a few seeks and small
-tail reads), then hands one range per worker. Compressed files and stdin go through a
-producer/consumer path with a bounded submission window. Resident memory is a function of chunk
-size, never of file size:
-
-| Scan | Wall time | Throughput | Main RSS | Peak worker RSS |
-| --- | --- | --- | --- | --- |
-| 256 MiB, 1 worker | 20.7 s | 12.4 MiB/s | 45 MiB | — |
-| 256 MiB, 8 workers | 5.1 s | 49.9 MiB/s | 42 MiB | 34 MiB |
-| 1 GiB, 8 workers | 18.6 s | 55.0 MiB/s | 43 MiB | 35 MiB |
-
-Same memory for 1 GiB as for 256 MiB. Measured with `GetProcessMemoryInfo` /
-`/proc/self/status` and reported by `--stats` — not a claim, an output field.
-Numbers from `logspecter benchmark` on 8 cores / Windows / CPython 3.13, scanning a synthetic mix
-of CloudTrail records, application logs, and high-entropy-but-harmless noise. Reproduce with
-`logspecter benchmark --size 1GB -j 8`; pure-Python throughput is CPU-bound, so expect it to track
-your single-core speed times the worker count.
-
-<details>
-<summary><b>How it gets there in pure Python</b> (the part that took the most work)</summary>
-
-A naive "for each line, for each rule, run the regex" loop benchmarks at **3.4 MiB/s**. Three
-changes took it to 12.4 MiB/s per core:
-
-1. **Bytes end to end.** Rules compile to `bytes` patterns, so there is no per-chunk decode, match
-   offsets *are* file offsets, and `\b`/`\w` get predictable ASCII semantics.
-
-2. **Occurrence-driven scanning instead of line iteration.** Each rule's regex AST is statically
-   analysed for literals that *must* appear in any match (`\b((?:AKIA|ASIA)[A-Z0-9]{16})\b` →
-   `AKIA|ASIA`). Those literals are located with `bytes.find` (~3.7 GiB/s) and the regex runs only
-   on the lines that contain them. A monotonic cursor per literal means an absent literal is
-   scanned once, not once per line — getting this wrong cost a 50× slowdown before it was fixed.
-
-3. **Anchored matching.** The analyser also computes how many bytes of the match may precede the
-   literal. `_live_` in `(?:sk|rk)_live_…` is always at offset 2, so instead of `search()`-ing a
-   whole line the scanner tries `match()` at one exact position. This is what removed most of the
-   remaining cost: "literal present but regex does not match" is the single most common case in
-   real logs (every CloudTrail S3 record contains `"key":`).
-
-Literals are merged into prefix-tree regexes (`key|keystore|kms` → `k(?:ey(?:store)?|ms)`) so
-CPython's `INFO` first-character-set optimisation applies: an 8 MiB buffer with no match at all is
-rejected in 2.5 ms. That gives the fast path for clean or binary data.
-
-The analyser only emits a literal when it can *prove* it is mandatory; otherwise the rule falls
-back to a full scan. `tests/test_prefilter.py` asserts, for every built-in rule, that the prefilter
-never rejects an input the regex would have matched, and that anchor windows always contain the
-real match offset.
-
-</details>
+**Agent Skill (`SKILL.md`)**: Ready-to-use cross-agent skill included at [`skills/logspecter/SKILL.md`](skills/logspecter/SKILL.md) for Claude Code, Antigravity, Codex, and Cursor. MCP registry manifests (`glama.json` and `smithery.yaml`) are bundled in the repo root.
 
 ---
 
-## Install
-
-```bash
-pip install logspecter
-```
-
-From source:
-
-```bash
-git clone https://github.com/Jeffy123-zhu/logspecter
-cd logspecter
-pip install -e ".[dev]"
-```
-
-Requires Python 3.10+. Runtime dependencies: `typer`, `rich`, `PyYAML`, `orjson`.
-
-## Usage
-
-```bash
-# a file, a directory, a compressed archive
-logspecter scan /var/log/app.log
-logspecter scan /var/log/ --recursive
-logspecter scan cloudtrail-2026-08-30.json.gz
-
-# a pipe
-kubectl logs deploy/api --since=1h | logspecter scan -
-aws logs tail /aws/lambda/api --format short | logspecter scan -
-
-# CI gate: fail only on new critical leaks
-logspecter scan ./logs --baseline .logspecter-baseline.json --fail-on critical
-
-# machine-readable output
-logspecter scan ./logs -f json -o findings.json
-logspecter scan ./logs -f csv  -o soc2-evidence.csv
-logspecter scan ./logs -f sarif -o results.sarif   # GitHub code scanning
-```
-
-Exit codes: `0` clean, `1` findings at or above `--fail-on` (default `high`), `2` bad input.
-
-### Options worth knowing
-
-| Flag | Effect |
-| --- | --- |
-| `-j, --workers N` | processes; default `min(8, cpu)`, `1` disables multiprocessing |
-| `--chunk-size 4MB` | the memory knob — resident data ≈ 2 × chunk × workers |
-| `--min-entropy 4.5` | raise the global entropy floor (precision over recall) |
-| `--min-confidence 0.8` | drop low-confidence findings |
-| `--aggressive` | enable noisy entropy-only rules (recall over precision) |
-| `--pack aws --tag github` | narrow the rule set |
-| `--no-structured` | skip JSON parsing entirely; fastest, loses cloud context |
-| `--decode-base64` | decode a single layer of base64/base64url printable text and scan it |
-| `--show-secrets` | print plaintext (off by default — reports are redacted) |
-| `--stats` | throughput, memory, and the full noise-reduction breakdown |
-
-### Redacting logs
-
-Write masked copies of plain log files to an output directory (preserving line endings, untouched bytes, and valid JSON records):
-
-```bash
-logspecter redact /var/log/app.log --output-dir ./sanitized
-logspecter redact ./logs/*.log --output-dir ./sanitized --force --min-severity high
-```
-
-### Other commands
-
-```bash
-
-logspecter rules show aws-secret-access-key  # pattern, entropy gate, prefilter
-logspecter rules validate ./my-rules.yaml    # lint custom rules
-logspecter selftest                          # 66 positive + 25 negative samples
-logspecter benchmark --size 1GB -j 8         # throughput and memory on your box
-```
-
-## GitHub Action
+## GitHub Action & SARIF 2.1.0
 
 ```yaml
 # .github/workflows/secret-scan.yml
 on: [push, pull_request]
 permissions:
   contents: read
-  security-events: write   # only needed for the SARIF upload
+  security-events: write
 jobs:
   logspecter:
     runs-on: ubuntu-latest
@@ -241,52 +219,78 @@ jobs:
           path: logs/
           format: sarif
           output: logspecter.sarif
-          fail-on: high          # critical | high | medium | low | info | none
+          fail-on: high
       - uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:
           sarif_file: logspecter.sarif
 ```
 
-Inputs: `path` (default `.`), `format` (`table`/`json`/`csv`/`sarif`), `output`, `fail-on` (default `high`),
-`baseline`, `args` (extra `logspecter scan` flags), `python-version`. Output: `exit-code`.
-
-## pre-commit
+**pre-commit hook:**
 
 ```yaml
-# .pre-commit-config.yaml
 repos:
   - repo: https://github.com/Jeffy123-zhu/logspecter
-    rev: v1.0.0   # or any newer tag
+    rev: v1.2.4
     hooks:
       - id: logspecter
 ```
 
-## How it compares
+---
 
-Only differences we could verify are filled in; `—` means "not checked", not "no".
+## Architecture
 
-| | LogSpecter | gitleaks | trufflehog | detect-secrets |
-|---|---|---|---|---|
-| Primary target | log files / streams (`.gz`, stdin) | git repos, files | git repos, files, many sources | files in a repo |
-| JSON path + identity context per finding (e.g. CloudTrail user → field) | yes | — | — | — |
-| Shannon-entropy validation | yes | yes | — | yes |
-| Flat-memory streaming of multi-GB logs | yes | — | — | — |
-| Live credential verification | no | no | yes | — |
-| Git history scanning | no | yes | yes | — |
-| SARIF output | yes | yes | — | — |
-| Baseline / suppress known findings | yes | yes | — | yes |
-| Language | Python | Go | Go | Python |
+```mermaid
+flowchart LR
+    A["Logs / .gz / stdin"] --> B["ingest.py\nmmap + Zip-Bomb Guard"]
+    B --> C["prefilter.py\nScreenTree + Trie"]
+    C --> D["scanner.py + redos.py\nAnchored Regex + Entropy Gate"]
+    D --> E["cloud.py + structured.py\norjson + CloudTrail / K8s"]
+    E --> F["specterql/\nLexer -> Parser -> Stream Eval"]
+    E --> G["blast_radius/\nTemporal Correlator + Scorer"]
+    E --> H["report/ + sdk/\nSARIF 2.1.0 / JSON / CSV / Plugins"]
+```
 
-## Custom rules
+<details>
+<summary><b>How it gets 55 MiB/s in pure Python (Prefilter &amp; Detection Pipeline)</b></summary>
 
-Rules are plain YAML. A rule with the same `id` as a built-in one overrides it, which is the
-recommended way to retune thresholds for your environment.
+A naive line-by-line regex loop benchmarks at **3.4 MiB/s**. Three architectural choices push LogSpecter to **12.4 MiB/s per core** (55 MiB/s on 8 cores):
+
+1. **Bytes end to end** — Rules compile to `bytes` patterns so there is no per-chunk decode and match offsets are exact file byte offsets.
+2. **Occurrence-driven scanning** — Each rule's regex AST is analyzed for mandatory literals (`\b((?:AKIA|ASIA)[A-Z0-9]{16})\b` -> `AKIA|ASIA`), located at C speed via `bytes.find` (~3.7 GiB/s) with a monotonic cursor per literal.
+3. **Anchored matching + ScreenTree** — Literals are merged into prefix-tree regexes so clean 8 MiB chunks are rejected in ~2.5 ms. Every surviving candidate passes Shannon entropy, charset coverage, linguistic bigram, base64 decode-back, placeholder, and keyword-proximity gates.
+
+</details>
+
+<details>
+<summary><b>Module Map</b></summary>
+
+```text
+src/logspecter/
+├── ingest.py       byte-range planning, mmap/buffered reads, zip-bomb & giant-line guards
+├── engine.py       chunk scheduling, bounded-window multiprocessing, prefix sums, bounded grouping
+├── prefilter.py    regex AST -> mandatory literals + prefix widths, trie merging, screen tree
+├── redos.py        static regex AST ReDoS auditor (nested quantifiers, overlapping loops, backrefs)
+├── scanner.py      byte-level detection pipeline + candidate length guardrails
+├── entropy.py      Shannon entropy and the heuristic gate
+├── rules.py        YAML loading, validation, bytes compilation
+├── cloud.py        cloud log schema detection and context extraction (+ SDK schema hooks)
+├── structured.py   orjson parsing and bounded JSON flattening
+├── sdk/            Plugin SDK v1 (RuleProvider, SchemaExtractor, Validator, Exporter, registry)
+├── specterql/      hand-written Lexer, Parser (AST depth/token/ReDoS caps), streaming Evaluator
+├── blast_radius/   CloudTrail & K8s Audit temporal correlator, 0-100 risk scorer, MD/SARIF render
+├── report/         Rich console, JSON, CSV, Enterprise SARIF 2.1.0
+└── rules/*.yaml    built-in & gitleaks rule packs
+```
+
+</details>
+
+<details>
+<summary><b>Custom YAML Rules &amp; Python Library API</b></summary>
 
 ```yaml
 version: 1
 pack: acme
-
 rules:
   - id: acme-internal-token
     name: ACME Internal Service Token
@@ -294,32 +298,12 @@ rules:
     confidence: high
     pattern: '\bacme_(?:live|prod)_([A-Za-z0-9]{40})\b'
     capture: 1
-    tags: [acme, internal]
     entropy:
       min_entropy: 4.4
-      min_normalized: 0.72        # entropy ÷ log2(charset size)
+      min_normalized: 0.72
       min_length: 40
-      min_charset_coverage: 0.6   # unique chars ÷ achievable unique chars
       reject_encoded_text: true
-
-  - id: acme-mdc-secret
-    name: Secret in ACME MDC field
-    severity: high
-    pattern: '\A\s*(\S{12,4096})\s*\Z'
-    capture: 1
-    json_keys: [acme_token, acme_signature]   # only applied to these JSON keys
-    entropy:
-      min_entropy: 3.5
 ```
-
-```bash
-logspecter rules validate acme.yaml
-logspecter scan ./logs --rules acme.yaml
-```
-
-Full field reference: [`docs/rules.md`](docs/rules.md).
-
-## Library use
 
 ```python
 from logspecter import engine
@@ -328,102 +312,123 @@ from logspecter.scanner import ScanOptions
 
 config = engine.ScanConfig(ruleset=load_ruleset(), options=ScanOptions())
 result = engine.scan(["/var/log/app.log"], config, workers=4)
-
 for group in result.groups:
     f = group.representative
-    print(f.severity.value, f.rule_id, f.context_summary(), f"×{group.occurrences}")
-
-print(result.stats.throughput_mb_s, result.stats.peak_rss_max_process)
+    print(f.severity.value, f.rule_id, f.context_summary(), f"x{group.occurrences}")
 ```
 
-## Accuracy
+Full rule reference: [`docs/rules.md`](docs/rules.md).
 
-`logspecter selftest` runs the bundled corpus with **every** rule enabled:
+</details>
 
-```
-Recall 66/66  ·  Zero false positives on negatives 25/25
-```
+<a id="security-workbench"></a>
+## LogSpecter Platform — Autonomous Security Workbench &amp; Desktop App
 
-66 positive samples (one per rule, generated from a fixed seed — no real credentials in the repo)
-and 25 negative samples drawn from the shapes that actually fool regex-only scanners: UUID request
-IDs, git SHAs, base64-encoded JSON cursors, camel-case class names, template placeholders,
-`AKIAIOSFODNN7EXAMPLE`, ISO timestamps, CSS colours, service-account token paths, and unkeyed
-SHA-256 digests. Each of these is a distinct rejection reason in the entropy layer, and each is a
-regression test.
+The default `pip install logspecter` installs only the **deterministic, zero-network core engine** (`typer`, `rich`, `PyYAML`, `orjson`).
 
-`--stats` reports the funnel on your own data, so the numbers are yours rather than ours:
+Install the optional `platform` extra to unlock the full **59-tool Multi-Agent Security Operations Workbench** and **Native Desktop App** (`pywebview` / Edge WebView2):
 
-```
-Noise reduction  1,245 regex candidates → 16 rejected by entropy/context (1.3%)
+```bash
+pip install "logspecter[platform]"
+logspecter serve --host 127.0.0.1 --port 8003
+# Or launch the native desktop app directly
+python -m logspecter.desktop
 ```
 
-## Design notes
+### Inside the real workbench
 
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/home-en-dark.webp"><img src="docs/assets/home-en-dark.webp" alt="LogSpecter home screen in dark mode with natural-language prompt bar and workflow shortcuts" width="100%"></a>
+      <br/><sub><b>Prompt-native home.</b> Start from a GitHub repo, a local log path, or a one-click audit playbook.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/findings-en-dark.webp"><img src="docs/assets/findings-en-dark.webp" alt="Findings table showing masked credentials, locations, heuristic verdicts and confidence" width="100%"></a>
+      <br/><sub><b>Evidence without exposure.</b> Masked secrets, <code>file:line</code> locations, verdicts, confidence and triage engine in one view.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/graph-en-dark.webp"><img src="docs/assets/graph-en-dark.webp" alt="Asset and Schema Graph linking demo log sources to schema paths, detection rules and masked findings" width="100%"></a>
+      <br/><sub><b>From raw log to masked finding.</b> The Asset / Schema Graph traces every source → schema path → rule → finding hop.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/tools-en-dark.webp"><img src="docs/assets/tools-en-dark.webp" alt="Tool execution log with run source, status, latency and arguments" width="100%"></a>
+      <br/><sub><b>Every tool call on the record.</b> Source, status, latency, arguments and redacted output — expand any row.</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><sub><b>All four views are real captures of the running app.</b> Open any card at full resolution, or jump to the <a href="docs/assets/workbench-en-light.webp">light-mode dashboard</a>.<br/>Captured from LogSpecter v1.2.4 against an isolated SQLite workspace seeded with synthetic logs and fictional demo tasks.</sub></p>
+
+### 3-Tier Auto-Pilot &amp; Multi-Agent Architecture
+
+```mermaid
+flowchart LR
+    U["Operator / Native Desktop App"] --> P["Per-Program SQLite\n+ Policy &amp; Approval Vault"]
+    P --> E["Tier 1: Fast Executor\nPrefix-Cached Tool Loop"]
+    E --> W["59 Built-In Plugins\nWeb / API / BOLA / Browser / AST"]
+    W --> B["Dual-Graph Blackboard\nAssets · Weak Signals · Hypotheses"]
+    B --> D["Tier 2/3: Director + Fallback\nCritic Review · Budget &amp; Stall Brakes"]
+    D -->|Next Verified Directive| E
 ```
-logspecter/
-├── ingest.py      byte-range planning, mmap window reads, gz/bz2/xz/stdin streaming
-├── engine.py      chunk scheduling, bounded-window multiprocessing, line-number prefix sums,
-│                  fingerprint aggregation
-├── prefilter.py   regex AST → mandatory literals + prefix widths, trie merging, screen tree
-├── scanner.py     the detection pipeline
-├── entropy.py     Shannon entropy and the heuristic gate
-├── rules.py       YAML loading, validation, bytes compilation
-├── cloud.py       cloud log schema detection and context extraction
-├── structured.py  orjson parsing and JSON flattening
-├── report/        Rich console, JSON, CSV, SARIF
-└── rules/*.yaml   built-in rule packs
-```
 
-Two details that are easy to get wrong and are worth knowing about:
+### 59-Tool Platform Capability Matrix
 
-**Line numbers under multiprocessing.** Workers only know their offset in the file, so they report
-a chunk-local line number plus that chunk's total line count. The parent computes a prefix sum
-over chunk line counts and rewrites the findings. No pre-pass over the file, exact `file:line`.
+| Domain | Key Built-In Plugins | Highlights &amp; Guardrails |
+| :--- | :--- | :--- |
+| **Web &amp; API Recon / Verification** | `schema_parse`, `nuclei_targeted`, `passive_asset_intel`, `injection_diff_probe`, `dom_xss_taint_probe`, `race_condition_probe`, `ws_probe`, `cloud_bucket_enum`, `subdomain_takeover_check`, `mobile_static_audit` | Swagger 2.0 / OpenAPI `security: []` explicit anonymous vs. inherited auth separation; 40+ tech fingerprint auto-tags &amp; WAF/429 adaptive backoff; FOFA / Shodan / Quake env-key support. |
+| **Dual-Account BOLA / IDOR** | `dual_account_bola`, `dual_account_vault` | Isolated Account A / B credential vault, Burp Suite proxy &amp; XML/HAR 1.2 import, volatile-field-stripped JSON semantic diff, and exclusive owner-canary leak detection. |
+| **Controlled Browser Automation** | `browser_interact`, `browser_inspect`, `browser_capture` | Isolated Playwright Chromium sandbox (`goto`, `click`, `fill`, `press`, `scroll`, `wait`, `extract`), same-root-domain scope guard, automatic XHR/Fetch endpoint persistence, and automatic stop on CAPTCHA (`captcha_human_required`). |
+| **Greybox AST &amp; Regression Loop** | `greybox_route_anchor`, `business_logic_graph`, `finding_regression_diff`, `sarif_har_importer`, `playbook_memory` | Cross-file Python AST route &amp; middleware auth tracing, protocol-driven workflow graphs, `NEW/PERSISTENT/RESOLVED/REGRESSED` diffs, SARIF 2.1.0 / HAR import, and anonymized cross-engagement memory. |
+| **Governance &amp; Cost Control** | `EngagementPolicy`, `EvidenceStep` Critic, `autopilot.py` | Mandatory scope gating, human-in-the-loop write approvals, prefix-stable prompt caching, live route/cache telemetry, and hard token-budget + stall brakes. |
 
-**Report readability.** One leaked key repeated 50 000 times is one finding, not 50 000 rows.
-Findings are aggregated by `SHA-256(rule_id ‖ secret)[:16]` with an occurrence count and a few
-sample locations. Overlapping rules on the same value collapse to the most specific one
-(`openai-api-key` beats `authorization-header-bearer` beats `sensitive-json-key-value`), with the
-others preserved in the evidence chain.
+---
+
+## Feature Matrix
+
+| Capability | LogSpecter | Gitleaks | TruffleHog | detect-secrets |
+| :--- | :---: | :---: | :---: | :---: |
+| Streaming multi-GB logs (`.gz`/`.bz2`/`.xz`/stdin) | yes | — | — | — |
+| Cloud schema path & identity context (CloudTrail/K8s/GCP/Azure) | yes | — | — | — |
+| Entropy + heuristic + static ReDoS AST audit | yes | entropy | — | entropy |
+| Built-in query language (SpecterQL) | yes | no | no | no |
+| Cross-log blast-radius correlation & 0–100 risk grading | yes | no | no | no |
+| Enterprise SARIF 2.1.0 (`security-severity`, `relatedLocations`) | yes | yes | — | — |
+| Plugin SDK (`Rule`/`Schema`/`Validator`/`Exporter`) | yes | no | no | plugins |
+| Live credential verification | no | no | yes | — |
+| Git history scanning | no | yes | yes | — |
+
+---
 
 ## Security
 
-Reports are redacted by default: masked value plus real length, never plaintext, unless you pass
-`--show-secrets`. Baseline files store only fingerprints. The scanner makes no network calls.
+> [!IMPORTANT]
+> Reports are **redacted by default** (masked value + length, never plaintext unless `--show-secrets` is passed). Baseline files store only SHA-256 fingerprints. The core scanner makes **zero outbound network calls**.
 
-If you find a vulnerability, please open a private security advisory rather than a public issue.
+To report a security vulnerability, please open a private GitHub Security Advisory.
 
-## Contributing
+---
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide (setup, adding rules, PR flow), and the
-[`good first issue`](https://github.com/Jeffy123-zhu/logspecter/labels/good%20first%20issue) label
-for a place to start.
+## Contributing & Verification
 
 ```bash
 pip install -e ".[dev]"
-pytest              # 360 tests
-ruff check .
-logspecter selftest
+pytest -q                                        # full unit, integration & fuzz test suite
+ruff check . && ruff format --check .            # zero-warning lint & formatting
+logspecter selftest                              # recall & zero-false-positive self-test
+python bench/compare_scanners.py --seed 2026     # reproducible comparison benchmark
 ```
 
-New rules need a positive sample in `src/logspecter/samples.py`; the test suite fails if any rule
-lacks one, and `tests/test_prefilter.py` will tell you if your pattern defeats the prefilter.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [`good first issue`](https://github.com/Jeffy123-zhu/logspecter/labels/good%20first%20issue).
 
-Chinese documentation: [README.zh-CN.md](README.zh-CN.md).
-
-## Contributors
-
-Thanks to everyone who has contributed code, tests and docs:
-
-<a href="https://github.com/CodeByPeace"><img src="https://github.com/CodeByPeace.png?size=60" width="60" height="60" alt="CodeByPeace" /></a>
-<a href="https://github.com/st0rm-bless3d"><img src="https://github.com/st0rm-bless3d.png?size=60" width="60" height="60" alt="st0rm-bless3d" /></a>
-<a href="https://github.com/Triple-S-Sajjad"><img src="https://github.com/Triple-S-Sajjad.png?size=60" width="60" height="60" alt="Triple-S-Sajjad" /></a>
-<a href="https://github.com/cnYui"><img src="https://github.com/cnYui.png?size=60" width="60" height="60" alt="cnYui" /></a>
-
-Want to join them? Pick any open
-[`good first issue`](https://github.com/Jeffy123-zhu/logspecter/labels/good%20first%20issue) and
-comment on it to claim it.
-
-## License
-
-Apache-2.0.
+<div align="center">
+  <h3>Contributors</h3>
+  <a href="https://github.com/CodeByPeace"><img src="https://github.com/CodeByPeace.png?size=60" width="60" height="60" alt="CodeByPeace" /></a>
+  <a href="https://github.com/st0rm-bless3d"><img src="https://github.com/st0rm-bless3d.png?size=60" width="60" height="60" alt="st0rm-bless3d" /></a>
+  <a href="https://github.com/Triple-S-Sajjad"><img src="https://github.com/Triple-S-Sajjad.png?size=60" width="60" height="60" alt="Triple-S-Sajjad" /></a>
+  <a href="https://github.com/cnYui"><img src="https://github.com/cnYui.png?size=60" width="60" height="60" alt="cnYui" /></a>
+  <br/><br/>
+  <sub>Licensed under the <a href="LICENSE">Apache-2.0 License</a>.</sub>
+</div>

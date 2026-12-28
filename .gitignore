@@ -15,7 +15,11 @@ htmlcov/
 .vscode/
 *.log
 *.log.gz
-bench/
+# bench/ holds scratch output; only the corpus generator and its README are tracked
+bench/*
+!bench/generate_corpus.py
+!bench/compare_scanners.py
+!bench/README.md
 scratch/
 .logspecter-baseline.json
 
@@ -24,3 +28,51 @@ scratch/
 !examples/*.jsonl
 out_rules/
 docs/rule-catalog/
+
+# 本地 LLM 主备路由网关配置与模型/运行时文件
+gateway_config.json
+tools/llama-cpp/
+models/
+
+# tools_ext 本地工具链二进制（由 docs/toolchain.md 中的安装步骤生成，不入库）
+tools/bin/
+
+# 本地运行产物与状态（扫描任务库、工具链临时目录、案例工作区、回归输出）
+artifacts/
+helmd-cases/
+extracted_sources/
+.tooltmp/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+pytest_*.txt
+run_*.txt
+flaky_run_*.txt
+tb_run_*.txt
+collect.txt
+
+# 实战侦察 / VDP / Bug Bounty 临时产物与凭据材料（严禁入库或打包）
+*.pem
+*.key
+*_cookies.txt
+_ab.tmp
+_*.txt
+probe_*.py
+=ro
+wa1.txt
+*-vdp/
+*-bb/
+*-recon/
+bb-smoke-*/
+batch-out/
+tg-r2/
+.logspecter-programs*/
+.logspecter-desktop-profile/
+.playwright-tmp/
+.pw-probe-*/
+playwright-artifacts-*/
+pytest-of-*/
+scripts/_*.py
+scripts/*.bak
+tools/

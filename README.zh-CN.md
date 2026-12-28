@@ -1,22 +1,43 @@
 # LogSpecter
-[![PyPI version](https://img.shields.io/pypi/v/logspecter.svg)](https://pypi.org/project/logspecter/)
-[![Python Version](https://img.shields.io/pypi/pyversions/logspecter.svg)](https://pypi.org/project/logspecter/)
-[![CI Status](https://github.com/Jeffy123-zhu/logspecter/actions/workflows/ci.yml/badge.svg)](https://github.com/Jeffy123-zhu/logspecter/actions)
-[![License](https://img.shields.io/github/license/Jeffy123-zhu/logspecter.svg)](https://github.com/Jeffy123-zhu/logspecter/blob/main/LICENSE)
 
-**面向云端结构化日志的凭据泄露扫描器。** 正则负责初筛，香农熵与启发式层负责判断「像不像真钥匙」，
-JSON 结构层负责回答「谁、通过哪个字段、泄露了什么」。扫几十 GB 日志内存不涨。
+<div align="center">
 
-```
-$ logspecter scan cloudtrail-2026-08-30.json.gz --stats
+**停止把密钥泄露进云端日志和 AI Agent。**<br/>
+常驻内存约 35 MiB 的流式凭据扫描器、本地 LLM/MCP 脱敏盾、`SpecterQL` 查询引擎与泄露后爆炸半径分析器。核心扫描引擎 100% 离线，零出网请求。
 
-  CRITICAL   openai-api-key   AWS IAM User (Alice) → action: AssumeRole
-                              → requestParameters.headers.Authorization
-                              cloudtrail-2026-08-30.json.gz:81421 @byte 24118904
-                              sk-p********kAyS (len=64)   conf 1.00 / H 5.19
-```
+<p>
+  <a href="https://pepy.tech/project/logspecter"><img src="https://img.shields.io/pepy/dt/logspecter?style=flat-square&color=4F46E5&label=PyPI%20downloads" alt="PyPI Total Downloads"></a>
+  <a href="https://pepy.tech/project/logspecter"><img src="https://static.pepy.tech/personalized-badge/logspecter?period=month&units=international_system&left_color=grey&right_color=blue&left_text=monthly%20downloads" alt="PyPI Monthly Downloads"></a>
+  <a href="https://pypi.org/project/logspecter/"><img src="https://img.shields.io/pypi/v/logspecter.svg?style=flat-square&color=0284C7" alt="PyPI version"></a>
+  <a href="https://github.com/BlackArch/blackarch/tree/master/packages/logspecter"><img src="https://img.shields.io/badge/BlackArch%20Linux-official-1793D1?style=flat-square&logo=archlinux&logoColor=white" alt="BlackArch Linux"></a>
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=logspecter"><img src="https://img.shields.io/badge/MCP%20Registry-active-0F766E?style=flat-square" alt="Official MCP Registry"></a>
+  <a href="https://glama.ai/mcp/servers/Jeffy123-zhu/logspecter"><img src="https://img.shields.io/badge/Glama%20MCP-rated%20A-16A34A?style=flat-square" alt="Glama MCP Rated A"></a>
+  <a href="https://github.com/marketplace/actions/logspecter-secret-scan"><img src="https://img.shields.io/badge/GitHub%20Marketplace-Action-7C3AED?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Marketplace"></a>
+  <br/>
+  <a href="https://github.com/Jeffy123-zhu/logspecter/actions/workflows/ci.yml"><img src="https://github.com/Jeffy123-zhu/logspecter/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status"></a>
+  <a href="https://github.com/Jeffy123-zhu/logspecter/actions/workflows/codeql.yml"><img src="https://github.com/Jeffy123-zhu/logspecter/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL"></a>
+  <a href="https://github.com/Jeffy123-zhu/logspecter/attestations"><img src="https://img.shields.io/badge/SLSA-Level%203-2563EB?style=flat-square" alt="SLSA Level 3 Provenance"></a>
+  <a href="https://www.bestpractices.dev/projects/14441"><img src="https://www.bestpractices.dev/projects/14441/badge" alt="OpenSSF Best Practices"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/Jeffy123-zhu/logspecter"><img src="https://api.scorecard.dev/projects/github.com/Jeffy123-zhu/logspecter/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=Jeffy123-zhu_logspecter"><img src="https://sonarcloud.io/api/project_badges/measure?project=Jeffy123-zhu_logspecter&metric=alert_status" alt="Quality Gate Status"></a>
+  <a href="https://doi.org/10.5281/zenodo.25640660"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25640660.svg" alt="DOI 10.5281/zenodo.25640660"></a>
+  <a href="https://github.com/Jeffy123-zhu/logspecter/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-059669?style=flat-square" alt="License"></a>
+</p>
 
-不是「第 800 行有个可疑字符串」，而是具体的身份、具体的 API 动作、具体的 JSON 路径。
+<br/>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workbench-zh-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/workbench-zh-light.webp">
+  <img alt="LogSpecter v1.2.4 工作台仪表盘深色界面实拍" src="docs/assets/workbench-zh-dark.webp" width="100%">
+</picture>
+
+<br/>
+<sub><b>真实界面，不是概念图。</b> 截图来自实际运行的 LogSpecter v1.2.4 工作台，随 GitHub 深色 / 浅色主题自动切换。<br/>演示数据位于隔离工作区，仅含合成日志与虚构项目名，不含任何客户数据。</sub>
+
+</div>
+
+**正则负责初筛，香农熵与启发式层判断「像不像真钥匙」，JSON 结构层回答「谁、通过哪个字段、泄露了什么」，扫几十 GB 日志内存不涨。** 安装 `[platform]` 即可解锁 59 工具多智能体安全工作台与原生桌面客户端。
 
 ---
 
@@ -310,6 +331,68 @@ logspecter/
 最精确的那一条（`openai-api-key` 优于 `authorization-header-bearer` 优于 `sensitive-json-key-value`），
 其余保留在证据链里，信息不丢失。
 
+## LogSpecter Platform — 多智能体安全审计工作台与原生桌面端
+
+默认 `pip install logspecter` 仅安装**确定性、零出网的核心扫描引擎**（`typer`、`rich`、`PyYAML`、`orjson`）。
+
+安装可选 `platform` 扩展即可启动完整的 **59 工具多智能体安全审计工作台** 与 **原生桌面客户端**（`pywebview` / Edge WebView2）：
+
+```bash
+pip install "logspecter[platform]"
+logspecter serve --host 127.0.0.1 --port 8003
+# 或直接启动原生桌面客户端
+python -m logspecter.desktop
+```
+
+### 真实工作台一瞥
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/home-zh-dark.webp"><img src="docs/assets/home-zh-dark.webp" alt="LogSpecter 深色首页：自然语言输入框与一键审计快捷入口" width="100%"></a>
+      <br/><sub><b>一句话开审的主页。</b> 粘贴 GitHub 仓库、输入本地日志路径，或直接点选一套审计剧本。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/findings-zh-dark.webp"><img src="docs/assets/findings-zh-dark.webp" alt="漏洞与凭据列表：脱敏密文、文件行号、判定结果与置信度" width="100%"></a>
+      <br/><sub><b>证据可见，密钥不裸奔。</b> 掩码密文、<code>file:line</code> 定位、研判结论、置信度与引擎同屏可查。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/assets/graph-zh-dark.webp"><img src="docs/assets/graph-zh-dark.webp" alt="资产与 Schema 图谱：从演示日志源出发，经字段路径与检测规则，连到脱敏告警" width="100%"></a>
+      <br/><sub><b>从日志源头到脱敏告警。</b> Asset / Schema Graph 把 source → schema path → rule → finding 的每一跳摊开给你看。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/assets/tools-zh-dark.webp"><img src="docs/assets/tools-zh-dark.webp" alt="工具执行记录：来源、运行状态、耗时与入参摘要一目了然" width="100%"></a>
+      <br/><sub><b>每次工具调用都有账可查。</b> 来源、状态、耗时、完整入参与脱敏输出，点击任意行即可展开。</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><sub><b>以上四张均为实际运行界面截图。</b> 点击卡片可查看完整分辨率，或直接看 <a href="docs/assets/workbench-zh-light.webp">浅色模式仪表盘</a>。<br/>截图取自 LogSpecter v1.2.4：隔离的 SQLite 工作区，仅使用合成日志和虚构演示任务。</sub></p>
+
+### 三级托管与多智能体架构
+
+```mermaid
+flowchart LR
+    U["操作员 / 原生桌面端"] --> P["每家公司独立 SQLite\n+ 作用域策略与审批保险库"]
+    P --> E["一级：高速执行器\n前缀缓存多工具循环"]
+    E --> W["59 个内置安全插件\nWeb / API / 双账号越权 / 浏览器 / AST"]
+    W --> B["双图谱黑板\n资产库 · 弱信号 · 假设板"]
+    B --> D["二/三级：指挥官 + 兜底指挥官\n独立复核 · 预算与停滞双刹车"]
+    D -->|下发纠偏与推进指令| E
+```
+
+### 59 工具核心能力矩阵
+
+| 能力域 | 核心内置插件 | 关键特性与安全护栏 |
+| :--- | :--- | :--- |
+| **Web / API 测绘与验证** | `schema_parse`, `nuclei_targeted`, `passive_asset_intel`, `injection_diff_probe`, `dom_xss_taint_probe`, `race_condition_probe`, `ws_probe`, `cloud_bucket_enum`, `subdomain_takeover_check`, `mobile_static_audit` | OpenAPI / Swagger 2.0 精准区分显式 `security: []` 匿名接口与全局继承鉴权；40+ 技术栈指纹自动映射 Nuclei 标签 + WAF/429 自适应降速；FOFA / Shodan / Quake 环境变量接入。 |
+| **双账号双向越权（BOLA/IDOR）** | `dual_account_bola`, `dual_account_vault` | 账号 A/B 独立会话槽位、Burp 代理联动与 XML/HAR 1.2 导入、动态字段剥离语义 Diff 与独占金丝雀泄漏判定。 |
+| **受控拟人浏览器交互** | `browser_interact`, `browser_inspect`, `browser_capture` | 隔离 Playwright Chromium 沙箱（`goto`/`click`/`fill`/`press`/`scroll`/`wait`/`extract`），强制同根域护栏、自动捕获 XHR/Fetch 接口入库，遇验证码自动停手交回人工。 |
+| **灰盒 AST 与回归闭环** | `greybox_route_anchor`, `business_logic_graph`, `finding_regression_diff`, `sarif_har_importer`, `playbook_memory` | Python AST 跨文件路由与中间件鉴权定位、协议行为驱动业务流图谱、`NEW/PERSISTENT/RESOLVED/REGRESSED` 回归对比、SARIF 2.1.0 / HAR 导入与脱敏经验记忆库。 |
+| **治理、成本与可视化** | `EngagementPolicy`, `EvidenceStep` Critic, `autopilot.py` | 作用域强拦截、写操作人工审批、前缀稳定 Prompt 缓存、实时缓存命中/路由监控、Token 预算与停滞双刹车。 |
+
 ## 安全
 
 报告默认脱敏：只输出掩码值与真实长度，除非显式指定 `--show-secrets`。基线文件只存指纹。
@@ -324,7 +407,7 @@ logspecter/
 
 ```bash
 pip install -e ".[dev]"
-pytest              # 360 个测试
+pytest              # 完整单元、集成与 fuzz 测试
 ruff check .
 logspecter selftest
 ```
